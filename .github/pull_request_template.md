@@ -1,4 +1,4 @@
-<!-- 提交前阅读本仓库 CONTRIBUTING.md。统一模板源：xulang-org/xulang-org/.github/。 -->
+<!-- 提交前阅读本仓库 CONTRIBUTING.md。统一模板源：xu-language/website/.github/。 -->
 <!-- 按实际情况填写；不适用的项目注明原因，不把未执行的检查写为通过。 -->
 
 ## 问题与变化

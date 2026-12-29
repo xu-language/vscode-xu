@@ -1,7 +1,7 @@
 Xu Commercial License 1.0
 SPDX-License-Identifier: LicenseRef-Xu-Commercial-1.0
 
-Copyright (c) 2026 xulang-org (Xu Authors). All rights reserved.
+Copyright (c) 2026 xu-language (Xu Authors). All rights reserved.
 
 This license governs your access to, copying, compilation, modification, and
 use of this software, source code, documentation, specifications, benchmarks,
@@ -20,7 +20,7 @@ examples, design assets, configurations, and associated files (the "Work").
 2. COMMERCIAL LICENSE REQUIRED.
    Any use outside Section 1 requires a separate written commercial license
    from the copyright holder (see https://xulang.org or
-   https://github.com/xulang-org). Without a valid written commercial license,
+   https://github.com/xu-language). Without a valid written commercial license,
    you may NOT use, deploy, integrate, distribute, sell, sublicense, or make
    available the Work (or any derivative work or compiled output built from
    the Work) for any commercial purpose, including without limitation:
