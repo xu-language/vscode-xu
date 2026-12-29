@@ -10,6 +10,13 @@
 
 扩展内置 LSP **客户端**；语言服务由单独安装的 Xu SDK 提供，通过 `xu lsp` 启动。扩展包不包含编译器或服务端。在包含 Xu 子仓库的工作区中，会自动检查 `xu/bin/xu`；其他位置请将 `xu` 加入 `PATH`，或设置 `xu.languageServerPath`。语法高亮和基础编辑器配置无需 SDK。诊断、格式化、补全、签名提示、跳转、悬停、文档与工作区符号、代码操作、内联参数提示、引用查询及当前文件重命名的配置与能力边界见 [LSP.md](LSP.md)。
 
+## SDK 更新检查（`v0.7.0`）
+
+- 命令：**Xu: Check for SDK Updates**（`xu.checkUpdates`）— 安全调用解析到的 `xu` 二进制执行 `xu update --check --json`（绝不对镜像 URL 进行 shell 拼接）。
+- 设置项：
+  - `xu.checkUpdatesOnStartup`（默认 `false`）：扩展激活时静默检查更新。
+  - `xu.updateMirror`（默认 `""`）：可选 HTTPS 镜像 URL（或用于本地测试的回环 `http://` 地址）。
+
 ## 语法高亮
 
 - 关键字（`src/xu/token/token.xu` `lookup_keyword` 与解析器扩展）：

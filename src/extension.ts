@@ -1,3 +1,4 @@
+import { execFile } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
@@ -125,6 +126,135 @@ function resolveServerCommand(): { command: string; args: string[] } | undefined
   return { command: 'xu', args: ['lsp'] };
 }
 
+function resolveXuCliCommand(): string {
+  const resolved = resolveServerCommand();
+  if (resolved) {
+    const base = path.basename(resolved.command).toLowerCase();
+    if (base === 'xu-lsp' || base === 'xu-lsp.exe') {
+      const exeName = process.platform === 'win32' ? 'xu.exe' : 'xu';
+      const sibling = path.join(path.dirname(resolved.command), exeName);
+      if (fs.existsSync(sibling)) {
+        return sibling;
+      }
+      return findBinaryInPath('xu') || 'xu';
+    }
+    return resolved.command;
+  }
+  return findBinaryInPath('xu') || 'xu';
+}
+
+function isValidUpdateMirror(raw: string): boolean {
+  const t = raw.trim().toLowerCase();
+  if (!t) {
+    return true;
+  }
+  if (t.startsWith('https://')) {
+    return true;
+  }
+  return (
+    t.startsWith('http://127.0.0.1:') ||
+    t.startsWith('http://127.0.0.1/') ||
+    t.startsWith('http://localhost:') ||
+    t.startsWith('http://localhost/') ||
+    t.startsWith('http://[::1]:') ||
+    t.startsWith('http://[::1]/')
+  );
+}
+
+function quoteForShell(s: string): string {
+  if (process.platform === 'win32') {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return `'${s.replace(/'/g, `'\\''`)}'`;
+}
+
+interface XuUpdateCheckPayload {
+  ok?: boolean;
+  current_version?: string;
+  latest_version?: string;
+  current?: string;
+  latest?: string;
+  update_available?: boolean;
+  release_url?: string;
+}
+
+async function checkForXuUpdates(silent: boolean): Promise<void> {
+  const config = vscode.workspace.getConfiguration('xu');
+  const mirror = config.get<string>('updateMirror', '').trim();
+  if (!isValidUpdateMirror(mirror)) {
+    if (!silent) {
+      vscode.window.showWarningMessage(
+        `Invalid "xu.updateMirror" URL (use https:// or loopback http://): ${mirror}`
+      );
+    }
+    return;
+  }
+  const xuBin = resolveXuCliCommand();
+  const args = ['update', '--check', '--json'];
+  if (mirror) {
+    args.push('--mirror', mirror);
+  }
+
+  const result = await new Promise<{ stdout: string; stderr: string; err: Error | null }>(
+    (resolve) => {
+      execFile(xuBin, args, { timeout: 15000, maxBuffer: 1024 * 1024 }, (err, stdout, stderr) => {
+        resolve({ stdout: stdout || '', stderr: stderr || '', err: err || null });
+      });
+    }
+  );
+
+  if (result.err) {
+    const detail = (result.stderr || result.err.message).trim();
+    client?.outputChannel.appendLine(`Xu SDK update check failed: ${detail}`);
+    if (!silent) {
+      vscode.window.showWarningMessage(`Failed to check Xu SDK updates: ${detail}`);
+    }
+    return;
+  }
+
+  let payload: XuUpdateCheckPayload;
+  try {
+    payload = JSON.parse(result.stdout.trim()) as XuUpdateCheckPayload;
+  } catch (parseErr) {
+    client?.outputChannel.appendLine(`Xu SDK update check returned invalid JSON: ${parseErr}`);
+    if (!silent) {
+      vscode.window.showWarningMessage('Xu SDK update check returned invalid JSON output.');
+    }
+    return;
+  }
+
+  const currentVer = payload.current_version || payload.current || 'unknown';
+  const latestVer = payload.latest_version || payload.latest || 'unknown';
+  const hasUpdate = Boolean(payload.update_available);
+
+  if (hasUpdate) {
+    if (statusBarItem) {
+      statusBarItem.text = `$(cloud-download) Xu ${latestVer}`;
+      statusBarItem.tooltip = `Xu SDK update available: ${currentVer} → ${latestVer} (click to restart LSP or run "Xu: Check for SDK Updates")`;
+      statusBarItem.show();
+    }
+    const choice = await vscode.window.showInformationMessage(
+      `Xu SDK update available: ${currentVer} → ${latestVer}`,
+      'Update in Terminal',
+      'Release Notes'
+    );
+    if (choice === 'Update in Terminal') {
+      const term = vscode.window.createTerminal('Xu Update');
+      term.show(true);
+      const parts = [quoteForShell(xuBin), 'update'];
+      if (mirror) {
+        parts.push('--mirror', quoteForShell(mirror));
+      }
+      term.sendText(parts.join(' '));
+    } else if (choice === 'Release Notes') {
+      const url = payload.release_url || `https://github.com/xu-language/xu/releases/tag/v${latestVer}`;
+      void vscode.env.openExternal(vscode.Uri.parse(url));
+    }
+  } else if (!silent) {
+    vscode.window.showInformationMessage(`Xu SDK is up to date (${currentVer}).`);
+  }
+}
+
 async function startLanguageServer(context: vscode.ExtensionContext): Promise<void> {
   const resolved = resolveServerCommand();
   if (!resolved) {
@@ -202,7 +332,20 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     })
   );
 
+  context.subscriptions.push(
+    vscode.commands.registerCommand('xu.checkUpdates', async () => {
+      await checkForXuUpdates(false);
+    })
+  );
+
   await startLanguageServer(context);
+
+  const checkOnStartup = vscode.workspace
+    .getConfiguration('xu')
+    .get<boolean>('checkUpdatesOnStartup', false);
+  if (checkOnStartup) {
+    void checkForXuUpdates(true);
+  }
 }
 
 export async function deactivate(): Promise<void> {

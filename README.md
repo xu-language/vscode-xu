@@ -19,6 +19,13 @@ brackets, auto-closing pairs) work independently of the external Xu compiler.
 补全、签名提示、跳转、悬停、文档与工作区符号、代码操作、内联参数提示、引用查询
 及当前文件重命名的配置与能力边界见 [LSP.md](LSP.md)。
 
+## SDK Update Check (`v0.7.0`)
+
+- Command: **Xu: Check for SDK Updates** (`xu.checkUpdates`) — runs `xu update --check --json` using the resolved `xu` binary (never shell-interpolates mirror URLs).
+- Settings:
+  - `xu.checkUpdatesOnStartup` (default `false`): check silently on extension activation.
+  - `xu.updateMirror` (default `""`): optional HTTPS mirror URL (or loopback `http://` for local tests).
+
 ## Syntax highlighting
 
 - Keywords (`src/xu/token/token.xu` `lookup_keyword` & parser extensions):

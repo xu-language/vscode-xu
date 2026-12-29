@@ -2,7 +2,7 @@
   "name": "xu-language",
   "displayName": "Xu Language Support",
   "description": "Language support and LSP integration for the Xu programming language (.xu) — syntax highlighting, diagnostics, hover, definition, completion, signature help, formatting, symbols, inlay hints, and code actions.",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "publisher": "xu-lang",
   "license": "SEE LICENSE IN LICENSE",
   "engines": {
@@ -39,6 +39,11 @@
         "command": "xu.showOutput",
         "title": "Xu: Show Language Server Output",
         "category": "Xu"
+      },
+      {
+        "command": "xu.checkUpdates",
+        "title": "Xu: Check for SDK Updates",
+        "category": "Xu"
       }
     ],
     "configuration": {
@@ -48,6 +53,16 @@
           "type": "string",
           "default": "xu",
           "description": "Path to the Xu compiler (`xu`, run as `xu lsp`) or `xu-lsp` language server binary."
+        },
+        "xu.checkUpdatesOnStartup": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically check for newer Xu SDK releases on extension activation."
+        },
+        "xu.updateMirror": {
+          "type": "string",
+          "default": "",
+          "description": "Optional HTTPS update mirror URL (or loopback http:// for local testing) passed to `xu update --check --mirror`."
         }
       }
     },
