@@ -336,8 +336,8 @@
       ]
     },
     "attributes": {
-      "comment": "Declaration, module, and comptime attributes (@repr, @align, @packed, @export, @no_mangle, @noreturn, @section, @panic_handler, @weak, @naked, @interrupt, @noinline, @used, @obligation, @tap, @arith, @acquire, @release, @no_send, @no_sync, @layout, @pcc, @grad, @custom_vjp, @kernel, @prototype, @fields, @tag, @variants).",
-      "match": "(?<![A-Za-z0-9_])(@)(repr|align|packed|export|no_mangle|noreturn|section|panic_handler|weak|naked|interrupt|noinline|used|obligation|tap|arith|acquire|release|no_send|no_sync|layout|pcc|grad|custom_vjp|kernel|prototype|fields|tag|variants)\\b",
+      "comment": "Declaration, module, and comptime attributes (@repr, @align, @packed, @export, @no_mangle, @noreturn, @section, @panic_handler, @weak, @naked, @interrupt, @noinline, @noalloc, @used, @obligation, @tap, @arith, @acquire, @release, @no_send, @no_sync, @layout, @pcc, @grad, @custom_vjp, @kernel, @prototype, @fields, @tag, @variants).",
+      "match": "(?<![A-Za-z0-9_])(@)(repr|align|packed|export|no_mangle|noreturn|section|panic_handler|weak|naked|interrupt|noinline|noalloc|used|obligation|tap|arith|acquire|release|no_send|no_sync|layout|pcc|grad|custom_vjp|kernel|prototype|fields|tag|variants)\\b",
       "captures": {
         "1": {
           "name": "punctuation.definition.attribute.xu"
